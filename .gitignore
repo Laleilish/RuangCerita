@@ -1,0 +1,42 @@
+# Gradle & Kotlin caches
+.gradle/
+.kotlin/
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
+
+# Build outputs
+/build/
+app/build/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+lint-results*.html
+lint-results*.xml
+
+# Local configuration, keystores & secrets
+local.properties
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+
+# IDE & editor files
+*.iml
+.idea/
+.vscode/
+
+# Logs, dumps & OS files
+*.log
+*.hprof
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
