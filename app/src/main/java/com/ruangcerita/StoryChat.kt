@@ -38,6 +38,9 @@ internal fun manuscriptWindow(chapter: Chapter): ManuscriptWindow {
 internal fun assistantContext(settings: AssistantSettings, chapter: Chapter): String = buildString {
     append("Kamu asisten penulisan fiksi. Bantu penulis mengembangkan cerita sesuai permintaannya. ")
     append(settings.preset.description)
+    append("\nSecara bawaan, jawab dengan teks biasa yang siap dibaca dan disalin ke naskah. ")
+    append("Gunakan paragraf dan tanda baca normal. Untuk beberapa pilihan, gunakan daftar bernomor sederhana. ")
+    append("Hindari penanda Markdown, emoji, dan simbol dekoratif kecuali penulis memintanya atau itu bagian dari cerita.")
     if (settings.instructions.isNotBlank()) {
         append("\nArahan penulis: ")
         append(settings.instructions.trim())
@@ -48,6 +51,17 @@ internal fun assistantContext(settings: AssistantSettings, chapter: Chapter): St
         append(excerpt)
     }
 }
+
+private val markdownHeading = Regex("""(?m)^ {0,3}#{1,6}[ \t]+(\S.*)$""")
+private val markdownEmphasis = Regex(
+    """(?<![\p{L}\p{N}_*\\])(\*{1,3}|_{1,3})(?![\s*_])([^\r\n]+?)(?<!\s)\1(?![\p{L}\p{N}_*])""",
+)
+private val markdownListMarker = Regex("""(?m)^( {0,3})[*+][ \t]+(?=\S)""")
+
+internal fun readableAssistantReply(body: String): String =
+    body.replace(markdownHeading, "\$1")
+        .replace(markdownEmphasis, "\$2")
+        .replace(markdownListMarker, "\$1- ")
 
 internal fun insertAtCursor(chapter: Chapter, excerpt: String): Chapter {
     val position = (chapter.cursor ?: chapter.body.length).coerceIn(0, chapter.body.length)

@@ -86,6 +86,9 @@ internal fun StoryChatScreen(
         ) {
             items(chat.messages, key = { it.id }) { message ->
                 val user = message.role == "user"
+                val readableBody = remember(message.body, user) {
+                    if (user) message.body else readableAssistantReply(message.body)
+                }
                 Box(Modifier.fillMaxWidth(), contentAlignment = if (user) Alignment.CenterEnd else Alignment.CenterStart) {
                     val shape = RoundedCornerShape(20.dp)
                     val width = if (user) .85f else 1f
@@ -97,14 +100,14 @@ internal fun StoryChatScreen(
                             val selectedQuote = selection?.takeIf { it.first == message.id }?.second
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Caption("ASISTEN", Modifier.weight(1f))
-                                TextButton(onClick = { onInsert(selectedQuote ?: message.body) }) {
+                                TextButton(onClick = { onInsert(selectedQuote ?: readableBody) }) {
                                     Text(if (selectedQuote == null) "Sisipkan balasan" else "Sisipkan kutipan")
                                 }
                             }
                         }
                         Spacer(Modifier.height(5.dp))
                         if (user) Text(message.body, fontSize = 16.sp, lineHeight = 23.sp, color = Ink)
-                        else SelectableReply(message.body, selection?.first == message.id) { text ->
+                        else SelectableReply(readableBody, selection?.first == message.id) { text ->
                             if (text.isNotEmpty()) selection = message.id to text
                             else if (selection?.first == message.id) selection = null
                         }

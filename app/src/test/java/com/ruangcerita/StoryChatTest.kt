@@ -7,6 +7,29 @@ import org.junit.Test
 
 class StoryChatTest {
     @Test
+    fun replyRemovesCommonMarkdownMarkersWhileKeepingDialogueAndSceneBreaks() {
+        val reply = """
+            ## Pembuka
+            **Rani** bertanya, "Kamu yakin?"
+            * Jawab dengan _pelan_.
+            + Tunggu sebentar.
+            ---
+            Nilainya 3 * 4 dan kodenya bab_1.
+        """.trimIndent()
+        assertEquals(
+            """
+                Pembuka
+                Rani bertanya, "Kamu yakin?"
+                - Jawab dengan pelan.
+                - Tunggu sebentar.
+                ---
+                Nilainya 3 * 4 dan kodenya bab_1.
+            """.trimIndent(),
+            readableAssistantReply(reply),
+        )
+    }
+
+    @Test
     fun excerptUsesLocalTextAndProjectInstructions() {
         val before = "Jauh dari kursor " + "a".repeat(650) + "Halo "
         val chapter = Chapter(4, 2, "Undangan", before + "Rani" + "b".repeat(650), before.length)
